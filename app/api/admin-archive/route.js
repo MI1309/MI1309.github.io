@@ -10,24 +10,34 @@ function getToken(request) {
 }
 
 export async function POST(request) {
+  const token = getToken(request);
+  const jwtSecret = process.env.JWT_SECRET;
+
+  if (!token || !jwtSecret) {
+    return NextResponse.json({ error: 'Sesi admin tidak valid atau sudah berakhir. Silakan login kembali.' }, { status: 401 });
+  }
+
   try {
-    const token = getToken(request);
-    const jwtSecret = process.env.JWT_SECRET;
-
-    if (!token || !jwtSecret) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
     jwt.verify(token, jwtSecret);
-    const data = await request.json();
+  } catch (error) {
+    return NextResponse.json({ error: 'Sesi admin tidak valid atau sudah berakhir. Silakan login kembali.' }, { status: 401 });
+  }
 
-    if (!data) {
-      return NextResponse.json({ error: 'No data' }, { status: 400 });
-    }
+  let data;
+  try {
+    data = await request.json();
+  } catch (error) {
+    return NextResponse.json({ error: 'Format data proyek tidak valid.' }, { status: 400 });
+  }
 
-    const githubRepo = process.env.GITHUB_REPO;
-    const githubPat = process.env.GITHUB_PAT;
-    if (githubRepo && githubPat) {
+  if (!Array.isArray(data)) {
+    return NextResponse.json({ error: 'Data proyek harus berupa daftar.' }, { status: 400 });
+  }
+
+  const githubRepo = process.env.GITHUB_REPO;
+  const githubPat = process.env.GITHUB_PAT;
+  if (githubRepo && githubPat) {
+    try {
       const payload = { archive: data };
       const [owner, repo] = githubRepo.split('/');
       const body = JSON.stringify({ event_type: 'update-archive', client_payload: payload });
@@ -48,12 +58,25 @@ export async function POST(request) {
       }
 
       return NextResponse.json({ success: true, dispatched: true });
+    } catch (error) {
+      console.error('Failed to dispatch archive update:', error);
+      return NextResponse.json({ error: 'Gagal menghubungi GitHub untuk menyimpan perubahan.' }, { status: 502 });
     }
+  }
 
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { error: 'Penyimpanan proyek belum dikonfigurasi. Atur GITHUB_REPO dan GITHUB_PAT di environment hosting.' },
+      { status: 503 },
+    );
+  }
+
+  try {
     fs.mkdirSync(path.dirname(archivePath), { recursive: true });
     fs.writeFileSync(archivePath, JSON.stringify(data, null, 2), 'utf8');
     return NextResponse.json({ success: true, dispatched: false });
   } catch (error) {
-    return NextResponse.json({ error: 'Invalid token or failed to save' }, { status: 401 });
+    console.error('Failed to save archive locally:', error);
+    return NextResponse.json({ error: 'Gagal menyimpan data proyek di server.' }, { status: 500 });
   }
 }
