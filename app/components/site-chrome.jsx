@@ -75,7 +75,7 @@ export function SiteSidebar({ section }) {
             </svg>
           </a>
           <a
-            href="https://medium.com"
+            href="https://mi1309.medium.com/"
             target="_blank"
             rel="noreferrer"
             aria-label="Medium"

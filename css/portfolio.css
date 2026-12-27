@@ -1762,3 +1762,157 @@ body.portfolio-body .section-heading {
     transition-duration: 0.01ms !important;
   }
 }
+
+.mi-site a,
+.mi-button,
+.admin-page a,
+.admin-submit,
+.admin-secondary,
+.admin-form input,
+.admin-editor textarea,
+.admin-project-form input,
+.admin-project-form textarea,
+.admin-resume-file input {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.mi-site a:focus-visible,
+.admin-page a:focus-visible,
+.admin-page button:focus-visible,
+.admin-resume-file input:focus-visible {
+  outline: 2px solid var(--mi-accent);
+  outline-offset: 4px;
+}
+
+.mi-site .mi-button:active,
+.admin-submit:active:not(:disabled),
+.admin-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mi-button-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(125, 249, 255, 0.14);
+}
+
+.mi-button-quiet:hover,
+.admin-secondary:hover:not(:disabled) {
+  border-color: var(--mi-accent);
+  background: rgba(125, 249, 255, 0.06);
+}
+
+.mi-archive-table tbody tr {
+  transition: background-color 180ms ease;
+}
+
+.mi-archive-table tbody tr:hover {
+  background-color: rgba(125, 249, 255, 0.035);
+}
+
+.mi-archive-link,
+.mi-source-links a,
+.mi-home-links a,
+.mi-text-link {
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+  transition:
+    color 180ms ease,
+    text-decoration-color 180ms ease;
+}
+
+.mi-archive-link:hover,
+.mi-source-links a:hover,
+.mi-home-links a:hover,
+.mi-text-link:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+.admin-form input,
+.admin-editor textarea,
+.admin-project-form input,
+.admin-project-form textarea {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.admin-form input:hover,
+.admin-editor textarea:hover,
+.admin-project-form input:hover,
+.admin-project-form textarea:hover {
+  border-color: var(--mi-line-strong, rgba(113, 244, 177, 0.36));
+}
+
+.admin-submit {
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.admin-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 20px rgba(125, 249, 255, 0.14);
+}
+
+.admin-danger:hover:not(:disabled) {
+  border-color: rgba(255, 130, 130, 0.7);
+  background: rgba(255, 130, 130, 0.08);
+}
+
+@media (max-width: 560px) {
+  .mi-contact-panel {
+    gap: 22px;
+    padding-block: 20px 36px;
+  }
+
+  .mi-contact-topics li {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .mi-contact-topics h2 {
+    font-size: 17px;
+  }
+
+  .mi-contact-topics p {
+    font-size: 14px;
+  }
+
+  .mi-contact-action .mi-button {
+    width: 100%;
+  }
+
+  .admin-resume-manager {
+    padding: 16px;
+  }
+
+  .admin-project-form-actions > *,
+  .admin-toolbar-actions > *,
+  .admin-project-row-actions > * {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-site a,
+  .mi-button,
+  .admin-page a,
+  .admin-submit,
+  .admin-secondary,
+  .admin-form input,
+  .admin-editor textarea,
+  .admin-project-form input,
+  .admin-project-form textarea,
+  .admin-resume-file input,
+  .mi-archive-table tbody tr {
+    transition: none;
+  }
+}
