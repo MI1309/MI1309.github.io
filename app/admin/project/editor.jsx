@@ -9,7 +9,6 @@ const emptyProject = {
   description: "",
   technologies: "",
   url: "",
-  slug: "",
 };
 
 function createDraft(project = {}) {
@@ -22,7 +21,6 @@ function createDraft(project = {}) {
       ? project.technologies.join(", ")
       : "",
     url: project.url || "",
-    slug: project.slug || "",
   };
 }
 
@@ -102,7 +100,6 @@ export default function AdminProjectEditor() {
     for (const [field, value] of [
       ["year", draft.year],
       ["madeAt", draft.madeAt],
-      ["slug", draft.slug],
     ]) {
       if (value.trim()) project[field] = value.trim();
       else delete project[field];
@@ -143,9 +140,9 @@ export default function AdminProjectEditor() {
       const result = await response.json();
       setMessage(
         response.ok
-          ? result.dispatched
-            ? "Perubahan terkirim. Situs diperbarui setelah workflow GitHub selesai."
-            : "Semua proyek berhasil disimpan."
+          ? result.storage === "blob"
+            ? "Semua proyek berhasil disimpan ke Vercel Blob."
+            : "Semua proyek berhasil disimpan di server lokal."
           : result.error || "Gagal menyimpan proyek.",
       );
     } catch {
@@ -238,14 +235,6 @@ export default function AdminProjectEditor() {
                 placeholder="https://example.com"
                 type="url"
                 value={draft.url}
-              />
-            </label>
-            <label className="admin-project-field-wide">
-              Slug studi kasus (opsional)
-              <input
-                onChange={(event) => updateDraft("slug", event.target.value)}
-                placeholder="jbook"
-                value={draft.slug}
               />
             </label>
           </div>

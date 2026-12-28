@@ -23,9 +23,9 @@ npm start
 - Antarmuka admin JSX dibuat dengan `npm run build`. Express menyajikan halaman hasil build melalui rute admin tersembunyi dan menangani API sesi. Jangan jalankan server admin di internet publik tanpa TLS.
 - Atur `SESSION_SECRET` dengan nilai rahasia yang kuat di production dan aktifkan `cookie.secure` (HTTPS).
 - Halaman admin **Pengelola Proyek** menyediakan tindakan untuk menambah, mengubah, menghapus, dan menyimpan semua baris di `/projects/`.
-- Semua baris proyek disimpan di `data/archive.json`, termasuk metadata tabel JBook. Konten studi kasus di `/projects/jbook/` tetap disimpan di `app/data/projects.js`.
-- Setiap baris yang dikelola mendukung `title`, `year`, `madeAt`, `description`, `technologies` (array), `url`, dan `slug` opsional untuk menautkan ke studi kasus yang sudah ada.
-- Pada konfigurasi Vercel, tindakan simpan akan mengirim pemicu ke GitHub Action `update-archive`. Tabel proyek statis akan diperbarui setelah workflow tersebut melakukan commit pada berkas JSON dan deployment situs selesai.
+- Semua baris proyek mencakup metadata tabel JBook. Server lokal menyimpannya di `data/archive.json`; aplikasi Next.js di Vercel menyimpannya di Vercel Blob pada `portfolio/archive.json`.
+- Setiap baris yang dikelola mendukung `title`, `year`, `madeAt`, `description`, `technologies` (array), dan `url`. Judul proyek tertaut langsung ke URL tersebut.
+- Pada konfigurasi Vercel, tindakan simpan menulis arsip langsung ke Vercel Blob. Halaman `/projects/` dan `/archive/` memuat arsip terbaru melalui API; `data/archive.json` hanya menjadi data awal/fallback untuk build statis.
 
 ## Deploy frontend ke GitHub Pages
 
@@ -55,7 +55,7 @@ Jika memilih alur kerja lokal sepenuhnya (tanpa Actions), server admin dapat men
 
 1. Push repositori ke GitHub dan deploy sebagai proyek Next.js di Vercel.
 2. Di Vercel Storage, buat **public Blob store** dan hubungkan ke proyek ini untuk Production. Hubungkan juga Development jika Anda akan menguji unggahan secara lokal melalui Vercel CLI.
-3. Di Project Settings → Environment Variables, atur `ADMIN_PASSWORD_HASH` (hash bcrypt) dan `JWT_SECRET` (secret untuk penandatanganan acak) di Production.
+3. Hubungkan Blob Store tersebut ke project dan environment Production. Di Project Settings → Environment Variables, atur `ADMIN_PASSWORD_HASH` (hash bcrypt) dan `JWT_SECRET` (secret acak) di Production.
 4. Lakukan redeploy setelah menghubungkan storage atau mengubah environment variables.
 5. Buka `/admin/login/`; halaman pengelola proyek ada di `/admin/project/`. PDF resume disimpan di Vercel Blob dan disajikan melalui `/api/resume/file`.
 
@@ -65,5 +65,5 @@ Catatan keamanan dan persistensi:
 
 - Jadikan Blob store publik hanya karena resume yang diunggah memang dimaksudkan untuk dapat dilihat publik. Kredensial untuk menulis ke Blob tetap disimpan di sisi server.
 - Unggah dan penghapusan resume menggunakan Blob dan tidak memerlukan kredensial GitHub.
-- Perubahan arsip proyek tetap memerlukan `GITHUB_REPO` dan `GITHUB_PAT` untuk memicu GitHub Action yang sudah tersedia. Filesystem Vercel tidak persisten, sehingga perubahan arsip tidak dapat disimpan secara lokal oleh function yang di-deploy.
+- Arsip proyek dan resume menggunakan Vercel Blob. Untuk arsip Vercel, `GITHUB_REPO` dan `GITHUB_PAT` tidak diperlukan. `data/archive.json` tetap dipakai sebagai data awal/fallback dan oleh deployment GitHub Pages statis.
 - Mutasi API tetap dilindungi oleh cookie JWT admin.

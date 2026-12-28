@@ -24,17 +24,16 @@ Open `http://localhost:3000`. Production static output is generated with `npm ru
 
 - `/` — home, practice areas, and featured projects; the all-projects link scrolls to the project section
 - `/projects/` — project list
-- `/projects/jbook/` — JBook case study, statically generated from `app/data/projects.js`
 - `/about/`, `/contact/`, and `/security-lab/`
 - `/archive/` — archive table backed by the same admin-managed `data/archive.json` source as `/projects/`
 
-Project-list metadata is managed through the Project Manager at `data/archive.json`; the JBook case-study content remains in `app/data/projects.js`. Security Lab sections are intentionally marked unpublished until reproducible, authorized material is available.
+Project-list metadata is managed through the Project Manager at `data/archive.json`. The JBook card links directly to its live site at `https://jbook.my.id/`; the internal `/projects/jbook/` case-study route has been removed. Security Lab sections are intentionally marked unpublished until reproducible, authorized material is available.
 
 The active home route is `app/page.jsx`. Next.js generates the static HTML under `out/` during the build; no hand-authored root `index.html` is used.
 
 ## Environment and Admin Service
 
-The static portfolio does not require environment variables. The separate Express admin service reads values from `.env`; see `.env.example` and `README_ADMIN.md` for setup. Keep `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `GITHUB_PAT`, and other credentials server-side and out of Git. `.env.example` contains placeholders only.
+The static portfolio does not require environment variables. The separate Express admin service reads values from `.env`; see `.env.example` and `README_ADMIN.md` for setup. Keep `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `JWT_SECRET`, Blob credentials, and other secrets server-side and out of Git. `.env.example` contains placeholders only.
 
 ## Deployment
 

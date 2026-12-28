@@ -126,10 +126,12 @@ export function SiteFooter() {
 export function ProjectCard({ project }) {
   return (
     <article className="mi-project-card mi-home-project-item">
-      <Link
+      <a
         className="mi-project-visual"
-        href={`/projects/${project.slug}/`}
-        aria-label={`Buka studi kasus ${project.name}`}
+        href={project.url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Buka ${project.name}`}
       >
         <Image
           src="/images/jbook-logo.jpg"
@@ -137,12 +139,14 @@ export function ProjectCard({ project }) {
           width={1024}
           height={1024}
         />
-      </Link>
+      </a>
       <div className="mi-project-content">
         <div className="mi-project-row-copy">
           <div className="mi-project-row-title">
             <h3>
-              <Link href={`/projects/${project.slug}/`}>{project.name}</Link>
+              <a href={project.url} target="_blank" rel="noreferrer">
+                {project.name}
+              </a>
             </h3>
             {project.repository ? (
               <a

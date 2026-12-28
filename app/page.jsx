@@ -31,8 +31,7 @@ export default function HomePage() {
           memiliki sertifikat JLPT N5 dan N4. Saya juga menyiapkan materi dan
           latihan soal JLPT untuk membantu proses belajar yang lebih terarah,
           terutama untuk level awal hingga menengah. JBook adalah proyek
-          pembelajaran bahasa Jepang yang saya tampilkan sebagai studi kasus
-          berdasarkan dokumentasi repositori proyek.
+          pembelajaran bahasa Jepang yang dapat dikunjungi melalui situsnya.
         </p>
         <p className="mi-home-links">
           <Link href="/about/">Profil lengkap</Link>
@@ -110,7 +109,7 @@ export default function HomePage() {
         </div>
         <div className="mi-home-project-list">
           {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+            <ProjectCard key={project.name} project={project} />
           ))}
         </div>
         <Link className="mi-text-link" href="/projects/">

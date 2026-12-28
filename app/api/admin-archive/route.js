@@ -1,9 +1,6 @@
-import fs from 'fs';
-import path from 'path';
 import jwt from 'jsonwebtoken';
 import { NextResponse } from 'next/server';
-
-const archivePath = path.join(process.cwd(), 'data', 'archive.json');
+import { hasBlobCredentials, saveArchive } from '../../lib/archive-store';
 
 function getToken(request) {
   return request.cookies.get('mi_auth')?.value;
@@ -34,49 +31,17 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Data proyek harus berupa daftar.' }, { status: 400 });
   }
 
-  const githubRepo = process.env.GITHUB_REPO;
-  const githubPat = process.env.GITHUB_PAT;
-  if (githubRepo && githubPat) {
-    try {
-      const payload = { archive: data };
-      const [owner, repo] = githubRepo.split('/');
-      const body = JSON.stringify({ event_type: 'update-archive', client_payload: payload });
-      const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/dispatches`, {
-        method: 'POST',
-        headers: {
-          'User-Agent': 'mi1309-admin',
-          'Accept': 'application/vnd.github+json',
-          'Authorization': `token ${githubPat}`,
-          'Content-Type': 'application/json',
-        },
-        body,
-      });
-
-      if (!response.ok) {
-        const details = await response.text();
-        return NextResponse.json({ error: 'GitHub dispatch failed', details }, { status: 500 });
-      }
-
-      return NextResponse.json({ success: true, dispatched: true });
-    } catch (error) {
-      console.error('Failed to dispatch archive update:', error);
-      return NextResponse.json({ error: 'Gagal menghubungi GitHub untuk menyimpan perubahan.' }, { status: 502 });
-    }
-  }
-
-  if (process.env.NODE_ENV === 'production') {
-    return NextResponse.json(
-      { error: 'Penyimpanan proyek belum dikonfigurasi. Atur GITHUB_REPO dan GITHUB_PAT di environment hosting.' },
-      { status: 503 },
-    );
-  }
-
   try {
-    fs.mkdirSync(path.dirname(archivePath), { recursive: true });
-    fs.writeFileSync(archivePath, JSON.stringify(data, null, 2), 'utf8');
-    return NextResponse.json({ success: true, dispatched: false });
+    if (process.env.NODE_ENV === 'production' && !hasBlobCredentials()) {
+      return NextResponse.json(
+        { error: 'Vercel Blob belum terhubung. Hubungkan Blob Store ke project dan environment Production.' },
+        { status: 503 },
+      );
+    }
+    const storage = await saveArchive(data);
+    return NextResponse.json({ success: true, storage });
   } catch (error) {
-    console.error('Failed to save archive locally:', error);
-    return NextResponse.json({ error: 'Gagal menyimpan data proyek di server.' }, { status: 500 });
+    console.error('Failed to save archive:', error);
+    return NextResponse.json({ error: 'Gagal menyimpan arsip proyek ke Vercel Blob.' }, { status: 500 });
   }
 }

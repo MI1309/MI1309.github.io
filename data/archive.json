@@ -1,6 +1,5 @@
 [
 	{
-		"slug": "jbook",
 		"title": "JBook",
 		"description": "Aplikasi belajar bahasa Jepang yang menyatukan materi, latihan, dan progres belajar dalam satu proyek dengan client web dan mobile.",
 		"madeAt": "Proyek pribadi",
@@ -13,6 +12,6 @@
 			"IndexedDB",
 			"Flutter"
 		],
-		"url": "https://github.com/MI1309/jbook"
+		"url": "https://jbook.my.id/"
 	}
 ]
